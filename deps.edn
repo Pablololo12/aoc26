@@ -1,0 +1,5 @@
+{:paths ["src" "input"]
+ :deps  {org.clojure/clojure {:mvn/version "1.12.6"}}
+ :aliases
+  {:repl {:main-opts ["-m" "nrepl.cmdline" "--interactive"]
+         :extra-deps {nrepl/nrepl {:mvn/version "1.1.1"}}}}}
