@@ -12,15 +12,15 @@
         :unkown))
 
 (defn part1 [input]
-  (first
-   (reduce
-    (fn [[dist pos] in]
-      [(+ dist (if (< pos in)
-                 (- in pos)
-                 (- (+ in 6) pos)))
-       in])
-    [0 0]
-    input)))
+  (->> (reduce
+        (fn [[dist pos] in]
+          [(+ dist (if (< pos in)
+                     (- in pos)
+                     (- (+ in 6) pos)))
+           in])
+        [0 0]
+        input)
+       (first)))
 
 (defn part2 [input]
   (->> (frequencies input)
