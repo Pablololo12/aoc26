@@ -1,61 +1,30 @@
 (ns aoc.day03.sol
   (:require [aoc.util :as u]))
 
-(defn reciprocate1 [[x1 y1] [x2 y2]]
-  (let [xd (- x2 x1)
-        yd (- y2 y1)]
-    [(- x1 yd) (+ y1 xd)]))
-
-(defn reciprocate2 [[x1 y1] [x2 y2]]
-  (let [xd (- x2 x1)
-        yd (- y2 y1)]
-    [(- x2 yd) (+ y2 xd)]))
-
-(defn check-square [x y yo md]
-  (let [xo (+ (- yo y) x)
-        diag (contains? (md xo) yo)
-        nex (contains? (md xo) y)]
-        (if (and diag nex) 1 0)))
-
-(defn find-square [[x y] md]
-  (let [samex (md x)
-        ylist (filter #(< y %) samex)]
-    (if (or (nil? samex) (nil? ylist))
-      0
-      (reduce +
-              (map #(check-square x y % md)
-                   ylist)))))
-
-(defn part1 [input mdic]
-  (loop [in input, md mdic, acc 0]
-    (if (empty? in)
-      acc
-      (recur (rest in) md
-             (+ acc (find-square (first in) md))))))
-
 (defn reciprocates-exist [[x1 y1] [x2 y2] md]
   (let [diag (contains? (md x1) y1)
         nex (contains? (md x2) y2)]
     (if (and diag nex) 1 0)))
 
-(defn find-rotated [[x y] in md]
+(defn find-rotated [[x y] in md comparator]
+  "The only difference between both parts is that part 1
+the square has to have the first 2 points on the same y"
   (->> in
    (map
     (fn [[xa ya]]
-      (if (and (> xa x) (>= ya y))
+      (if (and (> xa x) (comparator ya y))
         (reciprocates-exist
-         (reciprocate1 [x y] [xa ya])
-         (reciprocate2 [x y] [xa ya])
+         [(- x (- ya y)) (+ y (- xa x))]
+         [(- xa (- ya y)) (+ ya (- xa x))]
          md)
         0)))
    (reduce +)))
 
+(defn part1 [input mdic]
+  (reduce + (map #(find-rotated % input mdic =) input)))
+
 (defn part2 [input mdic]
-  (loop [in input, md mdic, acc 0]
-    (if (empty? in)
-      acc
-      (recur (rest in) md
-             (+ acc (find-rotated (first in) input md))))))
+  (reduce + (map #(find-rotated % input mdic >=) input)))
 
 (defn solve []
   (let [input (u/read-maps 3 \#)
