@@ -9,7 +9,7 @@ day:
 ifndef N
 	$(error Usage: make day N=3)
 endif
-	clj -M -e "(require 'aoc.day$(D).sol) (println (aoc.day$(D).sol/solve)) (shutdown-agents)"
+	clj -M -e "(require 'aoc.day$(D)) (println (aoc.day$(D)/solve)) (shutdown-agents)"
 
 # Start an nREPL server.
 repl:

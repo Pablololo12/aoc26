@@ -3,7 +3,7 @@
 (defn -main []
   (let [total (atom 0.0)]
     (doseq [n (range 1 13)]
-      (let [ns-sym (symbol (format "aoc.day%02d.sol" n))]
+      (let [ns-sym (symbol (format "aoc.day%02d" n))]
         (println (format "=== Day %02d ===" n))
         (try
           (require ns-sym)

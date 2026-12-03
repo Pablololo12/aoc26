@@ -1,4 +1,4 @@
-(ns aoc.day02.sol
+(ns aoc.day02
   (:require [aoc.util :as u]))
 
 (def convert (zipmap "roygbv" (range)))

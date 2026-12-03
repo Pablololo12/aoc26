@@ -1,4 +1,4 @@
-(ns aoc.day03.sol
+(ns aoc.day03
   (:require [aoc.util :as u]))
 
 (defn reciprocates-exist [[x1 y1] [x2 y2] md]
@@ -27,6 +27,9 @@ the square has to have the first 2 points on the same y"
   (reduce + (map #(find-rotated % input mdic >=) input)))
 
 (defn solve []
+  "We get the position of all the # in the file. Then
+we create a hash map of all the points that share same
+x and list the ys"
   (let [input (u/read-maps 3 \#)
         mdic (update-vals
                  (group-by first input)

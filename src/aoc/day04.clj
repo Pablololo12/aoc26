@@ -1,4 +1,4 @@
-(ns aoc.day04.sol
+(ns aoc.day04
   (:require [aoc.util :as u]))
 
 (defn parse [input]

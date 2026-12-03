@@ -1,4 +1,4 @@
-(ns aoc.day09.sol
+(ns aoc.day06
   (:require [aoc.util :as u]))
 
 (defn parse [input]
@@ -11,5 +11,5 @@
   nil)
 
 (defn solve []
-  (let [input (parse (u/read-lines 9))]
+  (let [input (parse (u/read-lines 6))]
     [(part1 input) (part2 input)]))

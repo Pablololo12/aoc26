@@ -35,7 +35,7 @@
     (slurp f)))
 
 (defn is-test? [day]
-  (some-> (find-ns (symbol (format "aoc.day%02d.sol" day)))
+  (some-> (find-ns (symbol (format "aoc.day%02d" day)))
           (ns-resolve 'TEST)
           deref))
 

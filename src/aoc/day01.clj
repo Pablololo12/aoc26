@@ -1,4 +1,4 @@
-(ns aoc.day01.sol
+(ns aoc.day01
   (:require [aoc.util :as u]))
 
 (defn sol [input order]
