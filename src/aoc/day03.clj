@@ -21,19 +21,11 @@
         0)))
    (reduce +)))
 
-(defn part1 [input mdic]
-  (reduce + (map #(find-rotated % input mdic =) input)))
-
-(defn part2 [input mdic]
-  (reduce + (map #(find-rotated % input mdic >=) input)))
-
-(defn solve
-  "We get the position of all the # in the file. Then
-  we create a hash map of all the points that share same
-  x and list the ys"
-  []
+(defn solve []
   (let [input (u/read-maps 3 \#)
         mdic (update-vals
                  (group-by first input)
                  #(set (map second %)))]
-    [(part1 input mdic) (part2 input mdic)]))
+    (mapv (fn [comp]
+            (reduce + (map #(find-rotated % input mdic comp) input)))
+          [= >=])))
