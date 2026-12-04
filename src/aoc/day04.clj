@@ -2,20 +2,16 @@
   (:require [aoc.util :as u]))
 
 (defn test-len
-  "We don't really need to test anything, just compress
-  the characters that are not ? into a map and check if any
-  collides"
   [in len]
-  (let [indx (->>
-              (map-indexed
-               (fn [i c] [c (mod i len)])
-               in)
-              (filter (fn [[c i]] (not= c \?))))]
-    (->> (update-vals
-             (group-by second indx)
-             #(set (map first %)))
-         (vals)
-         (every? #(<= (count %) 1)))))
+  (let [n (count in)]
+    (every? (fn [i]
+              (->> (range i n len)
+                   (map #(nth in %))
+                   (remove #{\?})
+                   (distinct)
+                   (next)
+                   (nil?)))
+     (range len))))
 
 (defn check-line [line]
   (->> (inc (count line))
