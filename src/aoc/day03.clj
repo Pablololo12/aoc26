@@ -6,9 +6,10 @@
         nex (contains? (md x2) y2)]
     (if (and diag nex) 1 0)))
 
-(defn find-rotated [[x y] in md comparator]
+(defn find-rotated
   "The only difference between both parts is that part 1
-the square has to have the first 2 points on the same y"
+  the square has to have the first 2 points on the same y"
+  [[x y] in md comparator]
   (->> in
    (map
     (fn [[xa ya]]
@@ -26,10 +27,11 @@ the square has to have the first 2 points on the same y"
 (defn part2 [input mdic]
   (reduce + (map #(find-rotated % input mdic >=) input)))
 
-(defn solve []
+(defn solve
   "We get the position of all the # in the file. Then
-we create a hash map of all the points that share same
-x and list the ys"
+  we create a hash map of all the points that share same
+  x and list the ys"
+  []
   (let [input (u/read-maps 3 \#)
         mdic (update-vals
                  (group-by first input)
