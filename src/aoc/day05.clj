@@ -21,11 +21,6 @@
     :else (let [num (parse-long case)]
             (fn [i] (+ (* i 10) num)))))
 
-(defn parse [input]
-  (->> (str/split (first input) #" ")
-       (map #(subs % 1 (dec (count %))))
-       (map parse-case)))
-
 (defn part1 [input]
   (->> (for [x input
              y input
@@ -51,5 +46,7 @@
                 (recur (into seen op) op))))))
 
 (defn solve []
-  (let [input (parse (u/read-lines 5))]
+  (let [input (->> (str/split (first (u/read-lines 5)) #" ")
+                   (map #(subs % 1 (dec (count %))))
+                   (map parse-case))]
     [(part1 input) (part2 input)]))
