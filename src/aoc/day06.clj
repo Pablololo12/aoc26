@@ -121,7 +121,6 @@
             (str/join "," (add-diff (mapp 2026) (calc-diff (mapp 1) (marks 1))))
             (recur (rest (rest cor)))))))))
 
-
 (defn solve []
   (let [input (parse (u/read-lines 6))]
     [(part1 input) (part2 input)]))
