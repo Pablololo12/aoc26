@@ -49,12 +49,6 @@
                      (set/subset? dirs possible))]
       shape)))
 
-(defn broken? [in]
-  (some (fn [[pos c]]
-          (or (and (= c \.) (empty? (candidates in pos)))
-              (some #(not (can-connect in (add pos %) pos)) (openings c))))
-        in))
-
 (defn solve-space [in x y]
   (let [cs (candidates in [x y])]
     (if (= (count cs) 1) (first cs) \.)))
@@ -80,13 +74,51 @@
         (= (in nxt) \.) [cells false]
         :else           (recur pos nxt (conj cells nxt))))))
 
-(defn small-loop? [in]
-  (loop [todo (seq (keys in)), seen #{}]
+(defn small-loop?
+  "True if a closed loop passes through one of cells. Call it only after the broken check."
+  [in cells]
+  (loop [todo (seq cells), seen #{}]
     (when-let [[p & more] todo]
       (if (or (seen p) (not (openings (in p))))
         (recur more seen)
-        (let [[cells closed] (walk in p)]
-          (or closed (recur more (into seen cells))))))))
+        (let [[cs closed] (walk in p)]
+          (or closed (recur more (into seen cs))))))))
+
+(defn groups
+  "Splits the . cells into groups of cells that touch, in reading order."
+  [in]
+  (let [top-left (fn [grp] (apply min (map (fn [[x y]] (+ x (* 1000 y))) grp)))]
+    (loop [left (set (filter #(= (in %) \.) (keys in)))
+           acc  []]
+      (if (empty? left)
+        (sort-by top-left acc)
+        (let [grp (loop [seen #{(first left)}, todo [(first left)]]
+                    (if (empty? todo)
+                      seen
+                      (let [n (remove seen (filter left (get-around (peek todo))))]
+                        (recur (into seen n) (into (pop todo) n)))))]
+          (recur (reduce disj left grp) (conj acc grp)))))))
+
+(defn fill-group
+  "Like fill, but only looks at the cells in grp."
+  [in grp]
+  (loop [in in]
+    (let [found (for [p grp
+                      :when (= (in p) \.)
+                      :let [cs (candidates in p)]
+                      :when (= 1 (count cs))]
+                  [p (first cs)])]
+      (if (empty? found) in (recur (into in found))))))
+
+(defn broken-group?
+  "True if a . cell in grp has no candidates, or if a tile in grp or next
+  to it opens toward the edge, a #, or a tile that does not open back."
+  [in grp]
+  (some (fn [pos]
+          (let [c (in pos)]
+            (or (and (= c \.) (empty? (candidates in pos)))
+                (some #(not (can-connect in (add pos %) pos)) (openings c)))))
+        (into grp (mapcat get-around grp))))
 
 (defn fill [in]
   (loop [i in]
@@ -102,17 +134,21 @@
                   :when (print-cost c)]
               (* (print-cost c) (+ 1 y (* 1000 x))))))
 
-(defn search [in]
-  (let [in (fill in)]
-    (when-not (broken? in)
-      (let [dots (filter #(= (in %) \.) (keys in))]
-        (cond
-          (empty? dots)     (when (one-loop? in) in)
-          (small-loop? in)  nil
-          :else
-          (let [pos (apply min-key (fn [[x y]] (+ x (* 1000 y))) dots)]
-            (some #(search (assoc in pos %)) (candidates in pos))))))))
+(defn search
+  "grps holds the groups that still have . cells. The first one holds the last guess."
+  [in grps]
+  (let [grp  (first grps)
+        in   (fill-group in grp)
+        grps (drop-while (fn [g] (not-any? #(= (in %) \.) g)) grps)]
+    (cond
+      (broken-group? in grp) nil
+      (empty? grps)          (when (one-loop? in) in)
+      (small-loop? in grp)   nil
+      :else
+      (let [dots (filter #(= (in %) \.) (first grps))
+            pos  (apply min-key #(count (candidates in %)) dots)]
+        (some #(search (assoc in pos %) grps) (candidates in pos))))))
 
 (defn solve []
   (let [input (fill (parse (u/read-lines 9)))]
-    [(printing-cost input) (printing-cost (search input))]))
+    [(printing-cost input) (printing-cost (search input (groups input)))]))
