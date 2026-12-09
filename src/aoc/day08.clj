@@ -2,22 +2,20 @@
   (:require [aoc.util :as u]
             [clojure.string :as str]))
 
-(def TEST false)
-
 (defn parse [input]
   (let [[seed start length] (->> (map #(str/split % #": ") input)
                                  (map second))]
     [seed (parse-long start) (parse-long length)]))
 
 (defn find-char [seed pos]
-  (if (<= pos (count seed))
-    (nth seed (dec pos))
-    (let [steps (reductions + (count seed) (rest (range)))
-          end (first (filter #(>= % pos) steps))
-          step (.indexOf steps end)
-          batch-start (- end step)
-          offset (- pos batch-start)]
-      (find-char seed (- (* 2 step) offset)))))
+  (let [n (count seed)]
+    (if (<= pos n)
+      (nth seed (dec pos))
+      (let [step (loop [k 1]
+                   (if (>= (+ n (quot (* k (inc k)) 2)) pos) k (recur (inc k))))
+            batch-start (+ n (quot (* (dec step) step) 2))
+            offset (- pos batch-start)]
+        (find-char seed (- (* 2 step) offset))))))
 
 (defn calculate [seed start length]
   (->> (range start (+ start length))
